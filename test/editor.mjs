@@ -25,7 +25,20 @@ try {
   await page.click('#b-enter');
   assert.equal(await page.locator('#items .card').count(),40);
   const rack = page.locator('#items [data-key="q1_aparador"]');
-  assert.match(await rack.innerText(),/224 × 44 × 83 cm/);
+  assert.match(await rack.innerText(),/274 × 45 × 44 cm/);
+  // Measure the actual cabinet and bases independently of the catalog label.
+  const rackSize = await page.evaluate(() => {
+    const item = __casa.ITEMS.find(i => i.key === 'q1_aparador');
+    const parts = item.group.children.filter(m => m.isMesh && m !== item.shadow).map(m => {
+      m.geometry.computeBoundingBox();
+      return m.geometry.boundingBox;
+    });
+    const bases = parts.find(b => b.min.y < .001);
+    const body = parts.find(b => b.max.x - b.min.x > 2.73);
+    return [body.max.x-body.min.x,body.max.z-body.min.z,body.max.y,
+      bases.max.z-bases.min.z,bases.max.y-bases.min.y].map(n => Math.round(n * 1000));
+  });
+  assert.deepEqual(rackSize, [2740,450,440,430,150]);
   await page.click('#where'); await page.click('[data-j="gar"]');
   const card = await rack.boundingBox();
   assert(card.height > 100);
@@ -50,7 +63,14 @@ try {
   await page.click('#redo');
   assert.equal(Object.keys((await layout()).$copies).length,0);
   await page.click('#undo');
+  // Reload an existing project with the former 44 cm deep rack against the wall.
+  await page.evaluate(() => {
+    const d = JSON.parse(localStorage.getItem('casa-moveis-v5'));
+    d.q1_aparador = [2.83,-12.505,0];
+    localStorage.setItem('casa-moveis-v5',JSON.stringify(d));
+  });
   await page.reload(); await ready();
+  assert.equal(await page.evaluate(()=>__casa.ITEMS.find(i=>i.key==='q1_aparador').group.position.z),-12.5);
   assert.equal(await page.evaluate(()=>__casa.ITEMS.find(i=>i.key==='copy_1').rot),1);
   await page.keyboard.press('t');
   assert(await page.evaluate(()=>__casa.ITEMS.find(i=>i.key==='q1_livros').group.visible));
