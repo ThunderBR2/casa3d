@@ -2433,56 +2433,62 @@ function leafFan(mat, X, Y, h, n, L0, L1, wd, el0, el1, droop, az0, az1, rm, see
   }
 }
 // ---- movable furniture
-// Rack Nori, dimensions in metres. Keep the case and its collision footprint in sync.
-const NORI = { width: 2.70, depth: 0.39, height: 0.58, legs: 0.20, top: 0.018, door: 0.44 };
-function buildNori(cx, back, rm) {
-  const { width, depth, height, legs, top, door } = NORI;
-  const left = cx - width / 2, right = cx + width / 2, front = back + depth, upper = height - top;
-  const grain = texd(texWood, 0.68);
-  grain.rotation = Math.PI / 2;  // horizontal grain along doors, drawers and top
-  const wood = std('#fff1e4', 0.52, { map: grain });
-  const trim = std('#ffe3c9', 0.48, { map: texd(texWood, 0.60) });
-  const reveal = std('#442611');
-  const xs = [left + 0.22, cx, right - 0.22], ys = [back + 0.05, front - 0.05];
-  const foot = 0.036 / 2, railBottom = 0.10, railTop = railBottom + 0.055;
-  for (const x of xs) {
-    for (const y of ys) box(trim, x - foot, x + foot, y - foot, y + foot, 0, legs, rm);
-    box(wood, x - 0.014, x + 0.014, ys[0] + foot, ys[1] - foot, railBottom, railTop, rm);
+// Quarto 1 • product dimensions in metres. The inset and feet follow the photo.
+const Q1_RACK = { width: 2.24, depth: .44, height: .83, legs: .17, frame: .036, doors: 5 };
+function buildFiveDoorRack(cx, back, rm) {
+  const { width, depth, height, legs, frame, doors } = Q1_RACK;
+  const left = cx - width / 2, right = cx + width / 2, front = back + depth;
+  const grain = texd(texWood, .82);
+  grain.rotation = Math.PI / 2;
+  const wood = std('#ffdfcc', .49, { map: grain });
+  const trim = std('#f8d6bd', .51, { map: texd(texWood, .63) });
+  const reveal = std('#4d2817', .68);
+
+  // The four rails form a single mitred surround around five flat doors.
+  const inset = front - .016, rear = inset - .019;
+  box(wood, left, right, back, inset, height - frame, height, rm);
+  box(wood, left, right, back, inset, legs, legs + frame, rm);
+  for (const x of [left, right - frame]) {
+    box(trim, x, x + frame, back, inset, legs + frame, height - frame, rm);
   }
-  for (const y of ys) for (let i = 0; i < 2; i++) {
-    const a = xs[i], b = xs[i + 1];
-    box(wood, a + foot, b - foot, y - 0.014, y + 0.014, railBottom, railTop, rm);
-    for (const f of [1 / 3, 2 / 3]) {
-      const x = a + (b - a) * f;
-      box(trim, x - 0.014, x + 0.014, y - 0.014, y + 0.014, railTop, legs, rm);
-    }
+  const ring = (d, y) => [V3(left+d, legs+d, y), V3(right-d, legs+d, y),
+    V3(right-d, height-d, y), V3(left+d, height-d, y)];
+  const outside = ring(0,inset), rim = ring(0,front), lip = ring(.009,front), inside = ring(frame,inset);
+  for (let i=0; i<4; i++) {
+    const j=(i+1)%4, mat=i%2 ? trim : wood;
+    const edge=rim[j].clone().sub(rim[i]).normalize();
+    const side=new THREE.Vector3(edge.y,-edge.x,0);
+    const slope=new THREE.Vector3(-side.x*.016,-side.y*.016,-(frame-.009)).normalize();
+    quad(mat,outside[i],outside[j],rim[j],rim[i],side,rm);
+    quad(mat,rim[i],rim[j],lip[j],lip[i],new THREE.Vector3(0,0,-1),rm);
+    quad(mat,lip[i],lip[j],inside[j],inside[i],slope,rm);
+  }
+  const x0=left+frame, x1=right-frame, lo=legs+frame, hi=height-frame;
+  box(reveal,x0,x1,back+.012,rear,lo,hi,rm);
+  const gap=.003, panel=(x1-x0-gap*(doors+1))/doors;
+  for (let i=0; i<doors; i++) {
+    const x=x0+gap+i*(panel+gap);
+    box(wood,x,x+panel,rear,inset,lo+gap,hi-gap,rm);
   }
 
-  const base = front - 0.020;
-  box(wood, left, right, back, base, legs, upper, rm);
-  box(wood, left, right, back, front, upper, height, rm);
-  box(reveal, left + 0.001, right - 0.001, base, base + 0.001, legs, upper, rm);
-  // Handleless fronts with 14 mm mitred frames and recessed centres.
-  const face = (x0, x1, h0, h1) => {
-    const gap = 0.0015, rim = 0.014, inset = 0.009;
-    const a = x0 + gap, b = x1 - gap, lo = h0 + gap, hi = h1 - gap;
-    box(wood, a, b, base + 0.001, front - inset, lo, hi, rm);
-    const corners = (d, y) => [V3(a + d, lo + d, y), V3(b - d, lo + d, y),
-      V3(b - d, hi - d, y), V3(a + d, hi - d, y)];
-    const outer = corners(0, front), inner = corners(rim, front - inset), rear = corners(0, front - inset);
-    for (let i = 0; i < 4; i++) {
-      const j = (i + 1) % 4, mat = i % 2 ? trim : wood;
-      const edge = outer[j].clone().sub(outer[i]).normalize();
-      const side = new THREE.Vector3(edge.y, -edge.x, 0);
-      const bevel = new THREE.Vector3(-side.x * inset, -side.y * inset, -rim).normalize();
-      quad(mat, outer[i], outer[j], inner[j], inner[i], bevel, rm);
-      quad(mat, rear[i], rear[j], outer[j], outer[i], side, rm);
-    }
-  };
-  for (const x of [left, left + door, right - 2 * door, right - door]) face(x, x + door, legs, upper);
-  const mid = (legs + upper) / 2;
-  face(left + 2 * door, right - 2 * door, legs, mid);
-  face(left + 2 * door, right - 2 * door, mid, upper);
+  // Four splayed feet with a curved inner shoulder, plus a tapered centre support.
+  function foot(profile,y,thickness) {
+    const g=new THREE.ExtrudeGeometry(profile,{depth:thickness,bevelEnabled:false,curveSegments:10});
+    g.translate(0,0,-y-thickness/2);
+    geoInto(trim,g,rm);
+  }
+  for (const side of [-1,1]) {
+    const x=d=>cx+side*(width/2-d);
+    const s=new THREE.Shape();
+    s.moveTo(x(.028),0); s.lineTo(x(.082),0);
+    s.bezierCurveTo(x(.15),.104,x(.175),legs-.012,x(.305),legs);
+    s.lineTo(x(.115),legs); s.closePath();
+    for (const y of [front-.054,back+.054]) foot(s,y,.052);
+  }
+  const support=new THREE.Shape();
+  support.moveTo(cx-.024,0); support.lineTo(cx+.024,0);
+  support.lineTo(cx+.035,legs); support.lineTo(cx-.035,legs); support.closePath();
+  foot(support,back+depth/2,.060);
 }
 
 function buildQ1Items(QM) {
@@ -2700,34 +2706,35 @@ function buildQ1Items(QM) {
   }, [{ t: 3, p: [X_LAMP, 10.36, 1.10], c: [1, 0.62, 0.3], i: 0.9, range: 1.9 }]);
   livros.style = 'A';
 
-  // ---- option B: Nori rack, two lit floating shelves and an abstract painting
+  // ---- option B: five-door rack, two lit floating shelves and an abstract painting
   const IN = [-Math.PI + 0.7, -0.7];
-  const T = NORI.height, rackBack = 10.135, rackCenter = 3.45, yc = rackBack + NORI.depth / 2;
-  const rack = buildItem('q1_aparador', 'Rack Nori 270 cm', rm, () => {
-    buildNori(rackCenter, rackBack, rm);
+  const T = Q1_RACK.height, rackBack = 10.135, rackCenter = 3.45, yc = rackBack + Q1_RACK.depth / 2;
+  const lampX = 2.91, vaseX = 4.39;
+  const rack = buildItem('q1_aparador', 'Rack 5 portas', rm, () => {
+    buildFiveDoorRack(rackCenter, rackBack, rm);
     // on top, left to right
-    cyl(QM.matteBlack, 2.29, yc, T, T + 0.07, 0.03, 0.02, rm, 16); cyl(QM.matteBlack, 2.29, yc, T + 0.07, T + 0.085, 0.17, 0.15, rm, 32);     // low tray on a foot
+    cyl(QM.matteBlack, 2.53, yc, T, T + 0.07, 0.03, 0.02, rm, 16); cyl(QM.matteBlack, 2.53, yc, T + 0.07, T + 0.085, 0.17, 0.15, rm, 32);     // low tray on a foot
     // table lamp: ribbed ceramic base, brass neck, linen drum shade
-    blob(QM.sand, 2.67, T + 0.11, yc, 0.17, 0.22, 0.17, rm); cyl(QM.sand, 2.67, yc, T, T + 0.03, 0.055, 0.06, rm, 20);
-    cyl(QM.gold, 2.67, yc, T + 0.21, T + 0.30, 0.012, 0.012, rm, 10);
-    cyl(QM.shade, 2.67, yc, T + 0.28, T + 0.50, 0.15, 0.115, rm, 28);
+    blob(QM.sand, lampX, T + 0.11, yc, 0.17, 0.22, 0.17, rm); cyl(QM.sand, lampX, yc, T, T + 0.03, 0.055, 0.06, rm, 20);
+    cyl(QM.gold, lampX, yc, T + 0.21, T + 0.30, 0.012, 0.012, rm, 10);
+    cyl(QM.shade, lampX, yc, T + 0.28, T + 0.50, 0.15, 0.115, rm, 28);
     // black sculpture
-    blob(QM.matteBlack, 3.18, T + 0.08, yc, 0.11, 0.16, 0.04, rm); blob(QM.matteBlack, 3.18, T + 0.17, yc, 0.15, 0.09, 0.04, rm); cyl(QM.matteBlack, 3.18, yc, T, T + 0.02, 0.04, 0.04, rm, 16);
+    blob(QM.matteBlack, 3.22, T + 0.08, yc, 0.11, 0.16, 0.04, rm); blob(QM.matteBlack, 3.22, T + 0.17, yc, 0.15, 0.09, 0.04, rm); cyl(QM.matteBlack, 3.22, yc, T, T + 0.02, 0.04, 0.04, rm, 16);
     // two tall tapered candlesticks
-    for (const [x, hh] of [[3.55, 0.36], [3.69, 0.44]]) { cyl(QM.matteBlack, x, yc + 0.02, T, T + hh, 0.045, 0.012, rm, 18); cyl(QM.matteBlack, x, yc + 0.02, T + hh, T + hh + 0.03, 0.022, 0.024, rm, 14); cyl(M.white, x, yc + 0.02, T + hh + 0.03, T + hh + 0.07, 0.012, 0.012, rm, 10); }
+    for (const [x, hh] of [[3.46, 0.36], [3.60, 0.44]]) { cyl(QM.matteBlack, x, yc + 0.02, T, T + hh, 0.045, 0.012, rm, 18); cyl(QM.matteBlack, x, yc + 0.02, T + hh, T + hh + 0.03, 0.022, 0.024, rm, 14); cyl(M.white, x, yc + 0.02, T + hh + 0.03, T + hh + 0.07, 0.012, 0.012, rm, 10); }
     // ribbed bowl, magazine
-    cyl(QM.ribbed, 4.05, yc + 0.04, T, T + 0.045, 0.04, 0.10, rm, 22);
-    box(M.white, 4.24, 4.52, yc - 0.05, yc + 0.15, T, T + 0.006, rm); box(QM.bCream, 4.25, 4.50, yc - 0.04, yc + 0.14, T + 0.006, T + 0.009, rm);
+    cyl(QM.ribbed, 3.82, yc + 0.04, T, T + 0.045, 0.04, 0.10, rm, 22);
+    box(M.white, 3.96, 4.24, yc - 0.05, yc + 0.15, T, T + 0.006, rm); box(QM.bCream, 3.97, 4.22, yc - 0.04, yc + 0.14, T + 0.006, T + 0.009, rm);
     // textured vase with leafy olive branches, at the window end
-    cyl(QM.sand, 4.66, yc, T, T + 0.30, 0.07, 0.12, rm, 24); cyl(M.soil, 4.66, yc, T + 0.29, T + 0.292, 0.11, 0.11, rm, 18);
+    cyl(QM.sand, vaseX, yc, T, T + 0.30, 0.07, 0.12, rm, 24); cyl(M.soil, vaseX, yc, T + 0.29, T + 0.292, 0.11, 0.11, rm, 18);
     const r = rnd(981);
     for (let k = 0; k < 9; k++) {
-      const a = r() * Math.PI * 2, L = 0.35 + r() * 0.35, tx = 4.66 + Math.cos(a) * L * 0.55, ty = yc + 0.08 + Math.abs(Math.sin(a)) * L * 0.45, th = T + 0.3 + L * (0.6 + r() * 0.4);
-      const cx = Math.min(rackCenter + NORI.width / 2 - 0.08, tx), cy = Math.min(yc + NORI.depth / 2 - 0.08, ty);
-      rod(QM.trunk, [4.66, T + 0.26, yc], [cx, th, cy], 0.004, rm, 4);
-      for (let j = 0; j < 16; j++) { const f = 0.25 + j * 0.048; blob(j % 3 ? M.leaf : QM.sage, 4.66 + (cx - 4.66) * f + (r() - 0.5) * 0.09, T + 0.26 + (th - T - 0.26) * f + (r() - 0.5) * 0.06, yc + (cy - yc) * f + (r() - 0.5) * 0.08, 0.075, 0.016, 0.032, rm, r() * 6, r(), r()); }
+      const a = r() * Math.PI * 2, L = 0.35 + r() * 0.35, tx = vaseX + Math.cos(a) * L * 0.55, ty = yc + 0.08 + Math.abs(Math.sin(a)) * L * 0.45, th = T + 0.3 + L * (0.6 + r() * 0.4);
+      const cx = Math.min(rackCenter + Q1_RACK.width / 2 - 0.08, tx), cy = Math.min(yc + Q1_RACK.depth / 2 - 0.08, ty);
+      rod(QM.trunk, [vaseX, T + 0.26, yc], [cx, th, cy], 0.004, rm, 4);
+      for (let j = 0; j < 16; j++) { const f = 0.25 + j * 0.048; blob(j % 3 ? M.leaf : QM.sage, vaseX + (cx - vaseX) * f + (r() - 0.5) * 0.09, T + 0.26 + (th - T - 0.26) * f + (r() - 0.5) * 0.06, yc + (cy - yc) * f + (r() - 0.5) * 0.08, 0.075, 0.016, 0.032, rm, r() * 6, r(), r()); }
     }
-  }, [{ t: 3, p: [2.67, yc, T + 0.41], c: [1, 0.66, 0.34], i: 1.1, range: 2.0 }], [NORI.width / 2, NORI.depth / 2]);
+  }, [{ t: 3, p: [lampX, yc, T + 0.41], c: [1, 0.66, 0.34], i: 1.1, range: 2.0 }], [Q1_RACK.width / 2, Q1_RACK.depth / 2]);
   rack.style = 'B';
 
   const prat = buildItem('q1_prateleiras', 'Prateleiras', rm, () => {
@@ -4167,7 +4174,11 @@ function restore(d){
   for(const it of ITEMS){
     it.removed=!!d.$removed?.includes(it.key);
     const v=d[it.key];
-    if(validPose(v))placeItem(it,...v);
+    // Preserve the back edge of the previous 39 cm deep rack in existing layouts.
+    if(it.key==='q1_aparador' && validPose(v) && v[2]===0 &&
+       Math.abs(v[0]-it.home.x)<.001 && Math.abs(v[1]+12.530)<.001) {
+      placeItem(it,it.home.x,it.home.z,0);
+    } else if(validPose(v))placeItem(it,...v);
     else placeItem(it,it.home.x,it.home.z,0);
   }
   q1Style=d.$style || q1Style;
@@ -4240,7 +4251,7 @@ addEventListener('keydown', e => { if (e.code === 'KeyP' && !e.repeat && !(e.tar
 setSalaWall();
 const Q1S_KEY = 'casa-q1-estilo', q1sBtn = document.getElementById('q1s');
 try { const v = localStorage.getItem(Q1S_KEY); if (v === 'A' || v === 'B') q1Style = v; } catch (e) {}
-function updateStyleLabel(){q1sBtn.textContent='Quarto 1 · '+(q1Style==='A'?'Estante de livros':'Rack Nori e quadro');}
+function updateStyleLabel(){q1sBtn.textContent='Quarto 1 · '+(q1Style==='A'?'Estante de livros':'Rack de 5 portas e quadro');}
 function setQ1Style(st = q1Style) {
   invalidate(); shadowDirty = true;
   if (building) { cancelMove(); select(null); }
@@ -4783,7 +4794,7 @@ function toggleDrawer(open){
 // L × P × A of the underlying product, excluding lamps, leaves and screens.
 // Rotating a piece changes its floor footprint, never the dimensions shown.
 const bodyDimensions={
-  q1_aparador:[NORI.width,NORI.depth,NORI.height],
+  q1_aparador:[Q1_RACK.width,Q1_RACK.depth,Q1_RACK.height],
   rack_sala:[RACK.Y1-RACK.Y0,RACK.D,RACK.H], q3_rack:[1.60,.40,.58],
   q1_mesa:[1.80,.70,.75],q2_mesa:[1.80,.90,.75],q1_estante:[.80,.35,1.95],
   q1_livros:[2.82,.36,originals.get('q1_livros').maxH],

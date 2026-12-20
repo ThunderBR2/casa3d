@@ -33,7 +33,7 @@ A marca verde indica espaço disponível. A vermelha mostra o que impede a coloc
 
 ### Medidas e colisões
 
-As indicações seguem largura × profundidade × altura. Para móveis com dimensões de projeto, o catálogo indica o corpo principal. Nos demais casos, usa as dimensões aproximadas do modelo. A rotação mantém a escala. O rack Nori do Quarto 1 mede **270 × 39 × 58 cm**, com quatro portas, duas gavetas e seis pés.
+As indicações seguem largura × profundidade × altura. Para móveis com dimensões de projeto, o catálogo indica o corpo principal. Nos demais casos, usa as dimensões aproximadas do modelo. A rotação mantém a escala. O rack do Quarto 1 mede **224 × 44 × 83 cm**, com cinco portas lisas, quatro pés inclinados e um apoio central.
 
 A validação usa volumes por peça e considera paredes, vãos, giro de portas, desníveis, altura livre, itens fixos e outros móveis. Aceita tapetes sob móveis e cadeiras encaixadas na mesa. Acessórios acompanham a peça principal. Paredes, bancadas e louças permanecem fixas. Folhagens, superfícies curvas e folgas de poucos milímetros são aproximadas. Confira a circulação no passeio e as medidas no local antes de executar a marcenaria.
 
@@ -48,7 +48,7 @@ Clique na cena para olhar com o mouse e use Esc para liberar o cursor. No celula
 | Medir | M e clique nos dois pontos |
 | Salvar foto JPEG de 2400 × 1800 | F |
 | Alterar o acabamento da sala | P |
-| Alternar entre rack Nori com quadro e estante no Quarto 1 | T |
+| Alternar entre rack de cinco portas com quadro e estante no Quarto 1 | T |
 
 ## Luz e desempenho
 
@@ -72,4 +72,4 @@ node offline.mjs
 node test/editor.mjs
 ```
 
-O teste usa Chrome instalado para validar a versão offline, o catálogo, as medidas do Nori, o arrasto, a recusa de sobreposições, o histórico e a persistência. Para usar Edge, defina a variável de ambiente `BROWSER_CHANNEL` como `msedge`. O script de geração também aceita o caminho do HTML de saída como primeiro argumento.
+O teste usa Chrome instalado para validar a versão offline, o catálogo, as medidas do rack de cinco portas, o arrasto, a recusa de sobreposições, o histórico e a persistência. Para usar Edge, defina a variável de ambiente `BROWSER_CHANNEL` como `msedge`. O script de geração também aceita o caminho do HTML de saída como primeiro argumento.

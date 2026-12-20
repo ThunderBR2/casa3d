@@ -25,7 +25,7 @@ try {
   await page.click('#b-enter');
   assert.equal(await page.locator('#items .card').count(),40);
   const rack = page.locator('#items [data-key="q1_aparador"]');
-  assert.match(await rack.innerText(),/270 × 39 × 58 cm/);
+  assert.match(await rack.innerText(),/224 × 44 × 83 cm/);
   await page.click('#where'); await page.click('[data-j="gar"]');
   const card = await rack.boundingBox();
   assert(card.height > 100);
