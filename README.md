@@ -27,4 +27,4 @@ Também funciona em qualquer hospedagem estática (GitHub Pages, Vercel etc.).
 - **Trena (M):** mede a distância entre dois pontos.
 - **Foto (F):** salva a vista atual em 4:3.
 - **Sala (P):** alterna entre ripado, papel de madeira e madeira na parede da TV.
-- **Quarto 1 (T):** alterna entre estante de livros e aparador com quadro.
+- **Quarto 1 (T):** alterna entre a estante de livros e o rack Nori com quadro. O rack mede 270 × 39 × 58 cm (largura × profundidade × altura) e aparece por padrão em novos acessos.

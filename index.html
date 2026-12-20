@@ -125,7 +125,7 @@ body.building canvas.gl { cursor: grab; }
     <button id="mt" title="Medir distâncias entre dois pontos (M)">Trena</button>
     <button id="foto" title="Salva uma foto 4:3 da vista atual (F)">Foto</button>
     <button id="sw" title="Troca o acabamento das paredes da sala (P)">Sala: ripado</button>
-    <button id="q1s" title="Troca a decoração do Quarto 1 (T)">Quarto 1: estante de livros</button>
+    <button id="q1s" title="Troca a decoração do Quarto 1 (T)">Quarto 1: rack Nori e quadro</button>
     <button id="q" title="Alterna entre visual completo e modo leve">Qualidade: alta</button>
     <label class="sens" for="sens">Mouse <input id="sens" type="range" min="1" max="10" step="1"><output id="sensv">5</output></label>
   </div>
@@ -447,7 +447,7 @@ setProg(16);
 // ================================================================ per-room lighting shader patch
 const MAXL = 24, TW = 1 + 3 * MAXL;
 const ltData = new Float32Array(TW * NROOMS * 4);
-let q1Style = 'A';
+let q1Style = 'B';
 const DYN_LIGHTS = [];   // lights carried by movable furniture (shelf LEDs, lamps, screens)
 function packLights() {
   const extra = {};
@@ -2244,6 +2244,58 @@ function leafFan(mat, X, Y, h, n, L0, L1, wd, el0, el1, droop, az0, az1, rm, see
   }
 }
 // ---- movable furniture
+// Rack Nori, dimensions in metres. Keep the case and its collision footprint in sync.
+const NORI = { width: 2.70, depth: 0.39, height: 0.58, legs: 0.20, top: 0.018, door: 0.44 };
+function buildNori(cx, back, rm) {
+  const { width, depth, height, legs, top, door } = NORI;
+  const left = cx - width / 2, right = cx + width / 2, front = back + depth, upper = height - top;
+  const grain = texd(texWood, 0.68);
+  grain.rotation = Math.PI / 2;  // horizontal grain along doors, drawers and top
+  const wood = std('#fff1e4', 0.52, { map: grain });
+  const trim = std('#ffe3c9', 0.48, { map: texd(texWood, 0.60) });
+  const reveal = std('#442611');
+  const xs = [left + 0.22, cx, right - 0.22], ys = [back + 0.05, front - 0.05];
+  const foot = 0.036 / 2, railBottom = 0.10, railTop = railBottom + 0.055;
+  for (const x of xs) {
+    for (const y of ys) box(trim, x - foot, x + foot, y - foot, y + foot, 0, legs, rm);
+    box(wood, x - 0.014, x + 0.014, ys[0] + foot, ys[1] - foot, railBottom, railTop, rm);
+  }
+  for (const y of ys) for (let i = 0; i < 2; i++) {
+    const a = xs[i], b = xs[i + 1];
+    box(wood, a + foot, b - foot, y - 0.014, y + 0.014, railBottom, railTop, rm);
+    for (const f of [1 / 3, 2 / 3]) {
+      const x = a + (b - a) * f;
+      box(trim, x - 0.014, x + 0.014, y - 0.014, y + 0.014, railTop, legs, rm);
+    }
+  }
+
+  const base = front - 0.020;
+  box(wood, left, right, back, base, legs, upper, rm);
+  box(wood, left, right, back, front, upper, height, rm);
+  box(reveal, left + 0.001, right - 0.001, base, base + 0.001, legs, upper, rm);
+  // Handleless fronts with 14 mm mitred frames and recessed centres.
+  const face = (x0, x1, h0, h1) => {
+    const gap = 0.0015, rim = 0.014, inset = 0.009;
+    const a = x0 + gap, b = x1 - gap, lo = h0 + gap, hi = h1 - gap;
+    box(wood, a, b, base + 0.001, front - inset, lo, hi, rm);
+    const corners = (d, y) => [V3(a + d, lo + d, y), V3(b - d, lo + d, y),
+      V3(b - d, hi - d, y), V3(a + d, hi - d, y)];
+    const outer = corners(0, front), inner = corners(rim, front - inset), rear = corners(0, front - inset);
+    for (let i = 0; i < 4; i++) {
+      const j = (i + 1) % 4, mat = i % 2 ? trim : wood;
+      const edge = outer[j].clone().sub(outer[i]).normalize();
+      const side = new THREE.Vector3(edge.y, -edge.x, 0);
+      const bevel = new THREE.Vector3(-side.x * inset, -side.y * inset, -rim).normalize();
+      quad(mat, outer[i], outer[j], inner[j], inner[i], bevel, rm);
+      quad(mat, rear[i], rear[j], outer[j], outer[i], side, rm);
+    }
+  };
+  for (const x of [left, left + door, right - 2 * door, right - door]) face(x, x + door, legs, upper);
+  const mid = (legs + upper) / 2;
+  face(left + 2 * door, right - 2 * door, legs, mid);
+  face(left + 2 * door, right - 2 * door, mid, upper);
+}
+
 function buildQ1Items(QM) {
   const rm = R.q1, { WY, CX } = Q1, X_LAMP = 2.04 + 2 * 0.94 + 0.011 + 0.16;
   const D = (mat, X, h, dd, w, hh, dep, rx = 0, ry = 0) => xbox(mat, X, h, WY - dd, w, hh, dep, rm, Math.PI + ry, rx);
@@ -2459,19 +2511,13 @@ function buildQ1Items(QM) {
   }, [{ t: 3, p: [X_LAMP, 10.36, 1.10], c: [1, 0.62, 0.3], i: 0.9, range: 1.9 }]);
   livros.style = 'A';
 
-  // ---- option B: floating oak sideboard, two lit floating shelves and an abstract painting (plain white wall)
+  // ---- option B: Nori rack, two lit floating shelves and an abstract painting
   const IN = [-Math.PI + 0.7, -0.7];
-  const aparador = buildItem('q1_aparador', 'Aparador', rm, () => {
-    const X0 = 2.06, X1 = 4.84, Yb = 10.135, Yf = 10.555, h0 = 0.24, h1 = 0.78, n = 6, dw = (X1 - X0) / n;
-    box(QM.oakLight, X0, X1, Yb, Yf - 0.02, h0, h0 + 0.02, rm);
-    box(QM.oakLight, X0, X1, Yb, Yf, h1, h1 + 0.03, rm);
-    box(QM.oakLight, X0, X0 + 0.02, Yb, Yf - 0.02, h0, h1, rm); box(QM.oakLight, X1 - 0.02, X1, Yb, Yf - 0.02, h0, h1, rm);
-    box(QM.walnutDark, X0 + 0.02, X1 - 0.02, Yb, Yb + 0.01, h0, h1, rm);
-    for (let k = 0; k < n; k++) { const a = X0 + k * dw + 0.002, b = a + dw - 0.004; box(QM.oakLight, a, b, Yf - 0.02, Yf, h0 + 0.004, h1 - 0.004, rm); }
-    box(M.metalBlack, X0 + 0.3, X1 - 0.3, Yb, Yb + 0.03, h0 - 0.03, h0, rm);                  // hidden wall rail
+  const T = NORI.height, rackBack = 10.135, rackCenter = 3.45, yc = rackBack + NORI.depth / 2;
+  const rack = buildItem('q1_aparador', 'Rack Nori 270 cm', rm, () => {
+    buildNori(rackCenter, rackBack, rm);
     // on top, left to right
-    const T = h1 + 0.03, yc = 10.33;
-    cyl(QM.matteBlack, 2.26, yc, T, T + 0.07, 0.03, 0.02, rm, 16); cyl(QM.matteBlack, 2.26, yc, T + 0.07, T + 0.085, 0.17, 0.15, rm, 32);     // low tray on a foot
+    cyl(QM.matteBlack, 2.29, yc, T, T + 0.07, 0.03, 0.02, rm, 16); cyl(QM.matteBlack, 2.29, yc, T + 0.07, T + 0.085, 0.17, 0.15, rm, 32);     // low tray on a foot
     // table lamp: ribbed ceramic base, brass neck, linen drum shade
     blob(QM.sand, 2.67, T + 0.11, yc, 0.17, 0.22, 0.17, rm); cyl(QM.sand, 2.67, yc, T, T + 0.03, 0.055, 0.06, rm, 20);
     cyl(QM.gold, 2.67, yc, T + 0.21, T + 0.30, 0.012, 0.012, rm, 10);
@@ -2488,12 +2534,12 @@ function buildQ1Items(QM) {
     const r = rnd(981);
     for (let k = 0; k < 9; k++) {
       const a = r() * Math.PI * 2, L = 0.35 + r() * 0.35, tx = 4.66 + Math.cos(a) * L * 0.55, ty = yc + 0.08 + Math.abs(Math.sin(a)) * L * 0.45, th = T + 0.3 + L * (0.6 + r() * 0.4);
-      const cx = Math.min(4.82, tx), cy = Math.max(10.17, ty);
+      const cx = Math.min(rackCenter + NORI.width / 2 - 0.08, tx), cy = Math.min(yc + NORI.depth / 2 - 0.08, ty);
       rod(QM.trunk, [4.66, T + 0.26, yc], [cx, th, cy], 0.004, rm, 4);
       for (let j = 0; j < 16; j++) { const f = 0.25 + j * 0.048; blob(j % 3 ? M.leaf : QM.sage, 4.66 + (cx - 4.66) * f + (r() - 0.5) * 0.09, T + 0.26 + (th - T - 0.26) * f + (r() - 0.5) * 0.06, yc + (cy - yc) * f + (r() - 0.5) * 0.08, 0.075, 0.016, 0.032, rm, r() * 6, r(), r()); }
     }
-  }, [{ t: 3, p: [2.67, 10.33, 1.22], c: [1, 0.66, 0.34], i: 1.1, range: 2.0 }], [1.39, 0.21]);
-  aparador.style = 'B';
+  }, [{ t: 3, p: [2.67, yc, T + 0.41], c: [1, 0.66, 0.34], i: 1.1, range: 2.0 }], [NORI.width / 2, NORI.depth / 2]);
+  rack.style = 'B';
 
   const prat = buildItem('q1_prateleiras', 'Prateleiras', rm, () => {
     const X0 = 2.12, X1 = 3.78, Yb = 10.135, Yf = 10.375, yc = 10.25;
@@ -3894,7 +3940,7 @@ function setQ1Style(st = q1Style) {
   for (const it of ITEMS) if (it.style) it.group.visible = it.style === st;
   for (const k in q1Groups) q1Groups[k].visible = k === st;
   refreshItemRects(); repackLights();
-  q1sBtn.textContent = 'Quarto 1: ' + (st === 'A' ? 'estante de livros' : 'aparador e quadro');
+  q1sBtn.textContent = 'Quarto 1: ' + (st === 'A' ? 'estante de livros' : 'rack Nori e quadro');
   try { localStorage.setItem(Q1S_KEY, st); } catch (e) {}
 }
 q1sBtn.addEventListener('click', () => { setQ1Style(q1Style === 'A' ? 'B' : 'A'); cvs.focus(); });
