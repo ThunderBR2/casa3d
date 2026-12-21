@@ -24,7 +24,18 @@ try {
   await ready();
   await page.click('#b-enter');
   assert.equal(await page.locator('#items .card').count(),41);
-  assert.match(await page.locator('#items [data-key="sala_juno"]').innerText(),/70 × 40 × 30 cm/);
+  assert.match(await page.locator('#items [data-key="sala_juno"]').innerText(),/100 × 60 × 30 cm/);
+  const livingRoom = () => page.evaluate(() => {
+    const get = key => __casa.ITEMS.find(i => i.key === key);
+    const sofa = get('sofa');
+    return {
+      back: Math.round((sofa.group.position.x + sofa.hw)*1000),
+      center: Math.round(get('sala_juno').group.position.x*1000),
+      visible: ['sofa','sala_juno','sala_aparador','sala_mesinha','aparador'].map(k=>get(k).group.visible)
+    };
+  });
+  const expectedRoom = {back:2968,center:1181,visible:[true,true,false,false,true]};
+  assert.deepEqual(await livingRoom(),expectedRoom);
   const juno = await page.evaluate(() => {
     const get = key => __casa.ITEMS.find(i => i.key === key);
     const table = get('sala_juno'), sofa = get('sofa'), tv = get('rack_sala');
@@ -36,7 +47,7 @@ try {
       sofa.group.position.x-sofa.hw-x-max.x, x+min.x-tv.group.position.x-tv.hw,
       y+min.y-get('sala_tapete').maxH,z-sofa.group.position.z].map(n=>Math.round(n*1000)||0);
   });
-  assert.deepEqual(juno,[700,400,300,452,390,0,0]);
+  assert.deepEqual(juno,[1000,600,300,475,475,0,0]);
   const rack = page.locator('#items [data-key="q1_aparador"]');
   assert.match(await rack.innerText(),/210 × 35 × 70 cm/);
   // Measure the actual cabinet and its collision footprint independently of the catalog label.
@@ -79,11 +90,14 @@ try {
   await page.evaluate(() => {
     const d = JSON.parse(localStorage.getItem('casa-moveis-v5'));
     d.q1_aparador = [2.83,-12.500,0];
-    delete d.sala_juno;
+    delete d.$sala;
+    d.sofa = [2.152862,-6.71,0];
+    d.sala_juno = [.995,-6.71,0];
+    d.$removed = [];
     localStorage.setItem('casa-moveis-v5',JSON.stringify(d));
   });
   await page.reload(); await ready();
-  assert(await page.evaluate(()=>__casa.ITEMS.find(i=>i.key==='sala_juno').group.visible));
+  assert.deepEqual(await livingRoom(),expectedRoom);
   assert.equal(await page.evaluate(()=>Math.round(__casa.ITEMS.find(i=>i.key==='q1_aparador').group.position.z*1000)),-12550);
   assert.equal(await page.evaluate(()=>__casa.ITEMS.find(i=>i.key==='copy_1').rot),1);
   await page.keyboard.press('t');
@@ -94,11 +108,14 @@ try {
   await page.evaluate(() => {
     const d = JSON.parse(localStorage.getItem('casa-moveis-v5'));
     delete d.sala_juno;
+    delete d.$sala;
+    d.$removed = [];
     d.sala_mesinha = [.995,-6.71,0];
     localStorage.setItem('casa-moveis-v5',JSON.stringify(d));
   });
   await page.reload(); await ready();
   assert(await page.evaluate(()=>__casa.ITEMS.find(i=>i.key==='sala_juno').removed));
+  assert(await page.evaluate(()=>__casa.ITEMS.find(i=>i.key==='sala_mesinha').group.visible));
   assert.deepEqual(errors,[]);
   console.log('OK · Catálogo, medidas, arrasto, rotação, colisão, exclusão, histórico e persistência');
 } finally {

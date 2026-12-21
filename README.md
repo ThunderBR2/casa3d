@@ -35,7 +35,7 @@ A marca verde indica espaço disponível. A vermelha mostra o que impede a coloc
 
 As indicações seguem largura × profundidade × altura. Para móveis com dimensões de projeto, o catálogo indica o corpo principal. Nos demais casos, usa as dimensões aproximadas do modelo. A rotação mantém a escala. O aparador EKET do Quarto 1 mede **210 × 35 × 70 cm**. São dois armários de 70 cm com portas embutidas, ladeados por quatro nichos de 35 cm com fundo. O kit em nogueira fosca e a decoração se movem juntos.
 
-Na sala, a **mesa de centro Juno** mede 70 × 40 × 30 cm. O tampo de 2,5 cm se apoia em três bases de 20 × 13 × 27,5 cm. Para recolocá-la, abra **Decorar → Catálogo → Mesas**. Se um projeto antigo já ocupar o espaço da mesa, o editor preserva a disposição salva e mantém a Juno no catálogo.
+Na sala, a **mesa de centro Juno** mede 100 × 60 × 30 cm. O tampo de 2,5 cm se apoia em três bases de 20 × 13 × 27,5 cm, redistribuídas para o novo tamanho. A mesa fica sobre o tapete, com cerca de 47,5 cm livres de cada lado. O encosto do sofá acompanha a antiga borda traseira do aparador. O aparador da sala e a mesa lateral continuam disponíveis em **Decorar → Catálogo**. Ao abrir um projeto antigo, o editor preserva posições personalizadas e deixa a Juno no catálogo se faltar espaço.
 
 A validação usa volumes por peça e considera paredes, vãos, giro de portas, desníveis, altura livre, itens fixos e outros móveis. Aceita tapetes sob móveis e cadeiras encaixadas na mesa. Acessórios acompanham a peça principal. Paredes, bancadas e louças permanecem fixas. Folhagens, superfícies curvas e folgas de poucos milímetros são aproximadas. Confira a circulação no passeio e as medidas no local antes de executar a marcenaria.
 

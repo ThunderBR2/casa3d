@@ -1789,10 +1789,10 @@ async function loadFurniture() {
     buckets = saved;
   }
   for (const [k, mm] of itemGeo) makeItem(k, NAMES[k] || k, mm, R.social);
-  // 75" screen (1,65 m wide): eyes ~2,60 m from the screen, so the picture fills ~40° of view (THX)
+  // Align the back of the sofa with the former console's far edge.
   const so = ITEMS.find(it => it.key === 'sofa');
-  if (so) { so.group.position.x -= 0.89; so.home.x -= 0.89; }   // 50 cm closer to the TV than the original spot
-  // dining set follows the sofa (~40 cm behind it), leaving ~75 cm free in front of the kitchen counter
+  if (so) so.group.position.x = so.home.x = 2.968 - so.hw;
+  // Keep the dining set and kitchen clearances unchanged.
   for (const it of ITEMS) if (it.key === 'mesa' || it.key.startsWith('cadeira')) { it.group.position.x -= 0.56; it.home.x -= 0.56; }
 }
 // wardrobe for the suite (270 × 60 × 230 cm, 3 sliding doors, mirror in the middle), on the wall the plan reserves for it
@@ -3577,7 +3577,7 @@ function offsetOutline(pts, d) {
   return out;
 }
 // Sala rug: 290 × 200 cm, greige flat weave with raised taupe pile in vertical "dripping" streaks (carved / high-low),
-// 290 cm across the room (plan Y), 200 cm from the TV wall side to the sofa, tucked ~15 cm under the sofa's front.
+// 290 cm across the room (plan Y), 200 cm from the TV wall side to the sofa.
 const SALA_RUG = { X0: 0.30, X1: 2.30, Y: 6.71, L: 2.90 };
 function buildSalaRug() {
   const rm = R.social, { X0, X1, Y, L } = SALA_RUG, W = 1024, H = 1485;   // canvas: x = 200 cm (plan X), y = 290 cm (plan Y)
@@ -3629,11 +3629,13 @@ function buildSalaRug() {
   });
   rug.walk = true; rug.group.children.forEach(o => { if (o.material && o.material.alphaMap) o.visible = false; });
 }
-// Juno · drawing in metres. The 70 cm edge faces the sofa (+X).
-const JUNO = { width:.70, depth:.40, height:.30, top:.025, radius:.07, baseRadius:.025 };
+// Juno · the 100 cm edge faces the sofa (+X).
+const JUNO = { width:1, depth:.60, height:.30, top:.025, radius:.07, baseRadius:.025 };
 function buildJuno() {
   const { width, depth, height, top, radius, baseRadius } = JUNO;
-  const cx=.995, cy=(RACK.Y0+RACK.Y1)/2, rm=R.social;
+  const sofa=itemRect(ITEMS.find(it=>it.key==='sofa'));
+  const rack=itemRect(ITEMS.find(it=>it.key==='rack_sala'));
+  const cx=(sofa[0]+rack[2])/2, cy=(sofa[1]+sofa[3])/2, rm=R.social;
   const nature=std('#f1d7b1', .56, {map:texd(texWood,.55)});
 
   // Rounded rectangular prism with a small eased edge and continuous grain.
@@ -3680,9 +3682,9 @@ function buildJuno() {
 
   buildItem('sala_juno','Mesa de centro Juno',rm,()=>{
     panel(0,0,width,depth,height-top,height,radius);
-    // Lower-left offsets from the plan. The left base is turned by 90°.
+    // Retain the 20 × 13 cm bases at the same relative centres as the 70 × 40 drawing.
     for(const [x,y,w,d] of [[.05,.08,.13,.20],[.28,.04,.20,.13],[.45,.23,.20,.13]]){
-      panel(x+(w-width)/2,y+(d-depth)/2,w,d,0,height-top,baseRadius);
+      panel(((x+w/2)/.70-.5)*width,((y+d/2)/.40-.5)*depth,w,d,0,height-top,baseRadius);
     }
   },[],[depth/2,width/2]);
 }
@@ -3999,17 +4001,17 @@ const Q3M = q3Materials();
 buildSuiteItems(QM, QM2, Q3M);                    // Quarto 3 / suíte: cama, criados-mudos, rack com TV
 buildDiningConsole(QM, Q3M);                      // Jantar: espelho orgânico com LED + aparador
 buildSalaRug();                                   // Sala: tapete 290 × 200 cm (relevo em listras verticais)
-buildJuno();                                      // Sala: mesa de centro 70 × 40 × 30 cm
 buildSalaBamboo();                                // Sala: planta de folhas grandes no canto da TV + luz de chão
-buildSofaConsole();                               // Sala: aparador 220 cm atrás do sofá
+buildSofaConsole();                               // Catálogo: aparador 220 cm
 buildSalaCurtain();                               // Sala: cortina de linho ao lado da porta de vidro
-buildSalaSideTable();                             // Sala: mesinha lateral com luminária
+buildSalaSideTable();                             // Catálogo: mesinha lateral com luminária
 buildHallArt();                                   // Corredor: escultura vazada 200 × 81 cm + fita de LED quente
 buildFloorsCeilings(); flush();
 const shell=new THREE.Group();
 buildWalls(); flush(shell); scene.add(shell);
 buildDoors(); buildSlider(); buildWindows(); buildExtras(); buildBaseboards(); buildQ1Decor(QM); buildQ2Decor(QM, QM2); buildFixtures();
 flush();
+buildJuno();                                      // Centre the 100 × 60 cm table after building the TV stand.
 const wallStart = COLL.length;
 for (const w of WALLS) {                          // wall pieces that block walking
   const [x0, y0, x1, y1] = w.rect;
@@ -4239,11 +4241,17 @@ function roomName(X, Y) {
 // Originals remain the catalogue even when removed from the layout. Copies share
 // materials and geometry data except for the light index, which follows the room.
 const LAYOUT_KEY = 'casa-moveis-v5';
+// Preserve custom placements in older projects. Only migrate the previous defaults.
+const previousSala = {
+  sofa:[2.152862,-6.71], sala_juno:[.995,-6.71],
+  sala_aparador:[2.818,-6.785], sala_mesinha:[1.41,-5.50]
+};
+const catalogOnly=new Set(['sala_aparador','sala_mesinha']);
 const originals = new Map(ITEMS.map(it=>[it.key,it]));
 const sourceOf = it=>originals.get(it.sourceKey || it.key);
 let nextCopy=1;
 function snapshot(){
-  const d={$copies:{}, $removed:[], $style:q1Style};
+  const d={$copies:{}, $removed:[], $style:q1Style, $sala:2};
   for(const it of ITEMS){
     d[it.key]=[it.group.position.x,it.group.position.z,it.rot];
     if(it.sourceKey)d.$copies[it.key]=it.sourceKey;
@@ -4290,8 +4298,11 @@ function restore(d){
   const keys=new Set(ITEMS.map(it=>it.key));
   for(const [key,src] of Object.entries(copies))if(!keys.has(key))createCopy(originals.get(src),key);
   for(const it of ITEMS){
-    it.removed=!!d.$removed?.includes(it.key);
-    const v=d[it.key];
+    const old=previousSala[it.key], saved=d[it.key];
+    const migrate=!d.$sala && old && validPose(saved) && saved[2]===0 &&
+      Math.abs(saved[0]-old[0])<.001 && Math.abs(saved[1]-old[1])<.001;
+    const v=migrate ? undefined : saved;
+    it.removed=!!d.$removed?.includes(it.key) || (!v && catalogOnly.has(it.key));
     // Preserve the back edge of the previous 39, 44 and 45 cm deep racks in existing layouts.
     if(it.key==='q1_aparador' && validPose(v) && v[2]===0 &&
        Math.abs(v[0]-it.home.x)<.001 && [12.530,12.505,12.500].some(y=>Math.abs(v[1]+y)<.001)) {
@@ -4311,7 +4322,8 @@ function validLayout(d){
   for(const [key,src] of Object.entries(copies)){
     if(!/^copy_[1-9]\d{0,8}$/.test(key)||!originals.has(src)||!validPose(d[key]))return false;
   }
-  return Object.keys(d).every(k=>['$copies','$removed','$style'].includes(k) ||
+  if(d.$sala!==undefined && d.$sala!==2)return false;
+  return Object.keys(d).every(k=>['$copies','$removed','$style','$sala'].includes(k) ||
     (originals.has(k)||Object.hasOwn(copies,k))&&validPose(d[k]));
 }
 function saveLayout(){
@@ -4327,7 +4339,7 @@ function loadLayout(){
   const data=validLayout(d)?d:{};
   restore(data);
   refreshItemRects();
-  return !data.sala_juno;
+  return !data.sala_juno || !data.$sala;
 }
 const needsJunoCheck=loadLayout();
 syncSalaZone();
@@ -4703,7 +4715,7 @@ function placement(it){
   }
   return '';
 }
-// A layout created before Juno may already have another item in that spot.
+// A previous layout may already occupy part of the larger table's footprint.
 function checkJunoSpace(){
   const table=originals.get('sala_juno');
   if(table.removed || !placement(table))return false;
@@ -5128,7 +5140,7 @@ $('layout-file').onchange=async e=>{
     const data=JSON.parse(await file.text());
     if(!validLayout(data))throw Error();
     cancelMove(); selected=null; const before=snapshot(); restore(data);
-    const noSpace=!data.sala_juno && checkJunoSpace();
+    const noSpace=(!data.sala_juno || !data.$sala) && checkJunoSpace();
     const bad=activeItems().find(it=>placement(it));
     if(bad){
       const msg=bad.name+' · '+placement(bad); restore(before); toast(msg); return;
