@@ -23,7 +23,20 @@ try {
   await page.goto(pathToFileURL(file).href);
   await ready();
   await page.click('#b-enter');
-  assert.equal(await page.locator('#items .card').count(),40);
+  assert.equal(await page.locator('#items .card').count(),41);
+  assert.match(await page.locator('#items [data-key="sala_juno"]').innerText(),/70 × 40 × 30 cm/);
+  const juno = await page.evaluate(() => {
+    const get = key => __casa.ITEMS.find(i => i.key === key);
+    const table = get('sala_juno'), sofa = get('sofa'), tv = get('rack_sala');
+    const g = table.group.children.find(m => m !== table.shadow).geometry;
+    g.computeBoundingBox();
+    const {min,max} = g.boundingBox;
+    const {x,y,z} = table.group.position;
+    return [max.z-min.z,max.x-min.x,max.y-min.y,
+      sofa.group.position.x-sofa.hw-x-max.x, x+min.x-tv.group.position.x-tv.hw,
+      y+min.y-get('sala_tapete').maxH,z-sofa.group.position.z].map(n=>Math.round(n*1000)||0);
+  });
+  assert.deepEqual(juno,[700,400,300,452,390,0,0]);
   const rack = page.locator('#items [data-key="q1_aparador"]');
   assert.match(await rack.innerText(),/210 × 35 × 70 cm/);
   // Measure the actual cabinet and its collision footprint independently of the catalog label.
@@ -66,15 +79,26 @@ try {
   await page.evaluate(() => {
     const d = JSON.parse(localStorage.getItem('casa-moveis-v5'));
     d.q1_aparador = [2.83,-12.500,0];
+    delete d.sala_juno;
     localStorage.setItem('casa-moveis-v5',JSON.stringify(d));
   });
   await page.reload(); await ready();
+  assert(await page.evaluate(()=>__casa.ITEMS.find(i=>i.key==='sala_juno').group.visible));
   assert.equal(await page.evaluate(()=>Math.round(__casa.ITEMS.find(i=>i.key==='q1_aparador').group.position.z*1000)),-12550);
   assert.equal(await page.evaluate(()=>__casa.ITEMS.find(i=>i.key==='copy_1').rot),1);
   await page.keyboard.press('t');
   assert(await page.evaluate(()=>__casa.ITEMS.find(i=>i.key==='q1_livros').group.visible));
   await page.keyboard.press('t');
   assert(await page.evaluate(()=>__casa.ITEMS.find(i=>i.key==='q1_aparador').group.visible));
+  // A previous layout may already have a side table where Juno would go.
+  await page.evaluate(() => {
+    const d = JSON.parse(localStorage.getItem('casa-moveis-v5'));
+    delete d.sala_juno;
+    d.sala_mesinha = [.995,-6.71,0];
+    localStorage.setItem('casa-moveis-v5',JSON.stringify(d));
+  });
+  await page.reload(); await ready();
+  assert(await page.evaluate(()=>__casa.ITEMS.find(i=>i.key==='sala_juno').removed));
   assert.deepEqual(errors,[]);
   console.log('OK · Catálogo, medidas, arrasto, rotação, colisão, exclusão, histórico e persistência');
 } finally {

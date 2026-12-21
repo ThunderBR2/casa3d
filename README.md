@@ -11,7 +11,7 @@ Passeie pela casa em primeira pessoa ou abra **Decorar** para montar ambientes e
 
 Escolha o ambiente no topo da tela e clique em **Decorar** ou aperte **B**. O painel **Móveis** tem duas abas.
 
-- **Catálogo** reúne 40 opções com miniaturas, busca e filtros. Arraste um cartão para a planta ou clique na peça e depois no destino. No celular, abra o painel pelo ícone do sofá, toque no cartão e toque na planta.
+- **Catálogo** reúne 41 opções com miniaturas, busca e filtros. Arraste um cartão para a planta ou clique na peça e depois no destino. No celular, abra o painel pelo ícone do sofá, toque no cartão e toque na planta.
 - **Na casa** agrupa os móveis colocados por ambiente. Selecione uma peça para centralizar a câmera e editar. Para levá-la a outro cômodo, clique em **Mover**, troque o ambiente no topo e escolha o destino.
 
 A marca verde indica espaço disponível. A vermelha mostra o que impede a colocação. Ao soltar uma peça em conflito, a posição anterior é preservada. Ao inserir com um clique, escolha outro ponto ou cancele. Quadros e prateleiras precisam de parede livre. Aproxime a parte de trás da peça da parede para encaixar.
@@ -34,6 +34,8 @@ A marca verde indica espaço disponível. A vermelha mostra o que impede a coloc
 ### Medidas e colisões
 
 As indicações seguem largura × profundidade × altura. Para móveis com dimensões de projeto, o catálogo indica o corpo principal. Nos demais casos, usa as dimensões aproximadas do modelo. A rotação mantém a escala. O aparador EKET do Quarto 1 mede **210 × 35 × 70 cm**. São dois armários de 70 cm com portas embutidas, ladeados por quatro nichos de 35 cm com fundo. O kit em nogueira fosca e a decoração se movem juntos.
+
+Na sala, a **mesa de centro Juno** mede 70 × 40 × 30 cm. O tampo de 2,5 cm se apoia em três bases de 20 × 13 × 27,5 cm. Para recolocá-la, abra **Decorar → Catálogo → Mesas**. Se um projeto antigo já ocupar o espaço da mesa, o editor preserva a disposição salva e mantém a Juno no catálogo.
 
 A validação usa volumes por peça e considera paredes, vãos, giro de portas, desníveis, altura livre, itens fixos e outros móveis. Aceita tapetes sob móveis e cadeiras encaixadas na mesa. Acessórios acompanham a peça principal. Paredes, bancadas e louças permanecem fixas. Folhagens, superfícies curvas e folgas de poucos milímetros são aproximadas. Confira a circulação no passeio e as medidas no local antes de executar a marcenaria.
 
