@@ -1,77 +1,93 @@
-# Casa 3D
+# Casa Japandi
 
-Passeie pela casa em primeira pessoa ou abra **Decorar** para montar ambientes em escala. A planta usa metros. As medidas no catálogo aparecem em centímetros.
+Uma casa em escala real para explorar e redecorar no navegador. A versão `japandi` mantém a planta, os vãos, os desníveis e os pés-direitos da casa original. Carvalho, linho, cerâmica e luz difusa dão continuidade aos ambientes. Todo o mobiliário foi modelado de novo para esta planta, inclusive as peças opcionais no catálogo.
 
-## Abrir
+[![Sala de estar da Casa Japandi](galeria/sala.jpg)](galeria/sala.jpg)
 
-- **Arquivo único** — abra `Casa-3D.html` no Chrome ou Edge com WebGL 2. Essa versão reúne o motor, a interface, os móveis e as miniaturas. Não precisa de conexão.
-- **Repositório** — mantenha `index.html`, `studio.css`, `thumbs.js` e `moveis-glb.txt` juntos. Na pasta do projeto, execute `python -m http.server 8000 --bind 127.0.0.1` e abra [a casa no navegador](http://127.0.0.1:8000). O site carrega o Three.js pelo jsDelivr. Para abrir direto do disco, gere o arquivo único conforme as instruções no fim desta página.
+[Abrir a casa](#abrir-a-casa) · [Galeria](#galeria) · [Controles](#controles) · [Móveis, medidas e referências](REFERENCIAS.md)
 
-## Decorar
+## Abrir a casa
 
-Escolha o ambiente no topo da tela e clique em **Decorar** ou aperte **B**. O painel **Móveis** tem duas abas.
+Use Chrome ou Edge com WebGL 2 e aceleração gráfica ativa. Na raiz do projeto, execute o comando abaixo e abra [localhost:8000](http://127.0.0.1:8000/).
 
-- **Catálogo** reúne 41 opções com miniaturas, busca e filtros. Arraste um cartão para a planta ou clique na peça e depois no destino. No celular, abra o painel pelo ícone do sofá, toque no cartão e toque na planta.
-- **Na casa** agrupa os móveis colocados por ambiente. Selecione uma peça para centralizar a câmera e editar. Para levá-la a outro cômodo, clique em **Mover**, troque o ambiente no topo e escolha o destino.
+```sh
+python -m http.server 8000 --bind 127.0.0.1
+```
 
-A marca verde indica espaço disponível. A vermelha mostra o que impede a colocação. Ao soltar uma peça em conflito, a posição anterior é preservada. Ao inserir com um clique, escolha outro ponto ou cancele. Quadros e prateleiras precisam de parede livre. Aproxime a parte de trás da peça da parede para encaixar.
+Essa versão busca o Three.js no jsDelivr e gera todos os móveis no navegador. Mantenha `index.html`, `studio.css` e `thumbs.js` juntos. Para abrir com um duplo clique e sem internet, [gere o arquivo único](#arquivo-offline-e-teste).
+
+## Galeria
+
+As doze fotos abaixo saíram do próprio 3D. Veja as [imagens do Pinterest que inspiraram os ambientes e as medidas de cada peça](REFERENCIAS.md).
+
+Na sala, o sofá de carvalho de 220 × 85 × 77 cm fica de frente para a TV. A mesa de travertino de 80 cm de diâmetro fica a 45,8 cm do sofá e à mesma distância do rack. No jantar, quatro cadeiras cercam a mesa redonda de 110 cm de diâmetro.
+
+| Sofá | Cozinha e jantar |
+| --- | --- |
+| [![Vista do sofá](galeria/sofa.jpg)](galeria/sofa.jpg) | [![Cozinha integrada à sala](galeria/coz.jpg)](galeria/coz.jpg) |
+
+Os dois quartos de trabalho preservam seus usos. O primeiro reúne o computador, o aparador com portas de correr e a tapeçaria. No segundo, o piano e uma poltrona formam o canto de leitura e música. A suíte tem uma cama baixa para colchão de 160 × 200 cm.
+
+| Quarto 1 | Quarto 2 | Suíte |
+| --- | --- | --- |
+| [![Escritório do Quarto 1](galeria/q1.jpg)](galeria/q1.jpg) | [![Escritório do Quarto 2](galeria/q2.jpg)](galeria/q2.jpg) | [![Suíte com cama baixa](galeria/suite.jpg)](galeria/suite.jpg) |
+
+| Corredor | Banheiro social | Banho da suíte |
+| --- | --- | --- |
+| [![Corredor dos quartos](galeria/corr.jpg)](galeria/corr.jpg) | [![Banheiro social](galeria/wc.jpg)](galeria/wc.jpg) | [![Banheiro da suíte](galeria/banho.jpg)](galeria/banho.jpg) |
+
+| Área de luz | Garagem | Quintal |
+| --- | --- | --- |
+| [![Jardim da área de luz](galeria/jardim.jpg)](galeria/jardim.jpg) | [![Garagem e entrada](galeria/gar.jpg)](galeria/gar.jpg) | [![Quintal lateral](galeria/quintal.jpg)](galeria/quintal.jpg) |
+
+## Controles
+
+Escolha um ambiente no canto superior esquerdo. A tecla **B** alterna entre **Explorar** e **Decorar**. Compare a luz de dia, ao entardecer e à noite. Se o passeio ficar lento, escolha **Ajustes → Qualidade → Leve**.
+
+### Explorar
+
+Clique na cena para olhar com o mouse. No celular, arraste à esquerda para andar e à direita para olhar.
 
 | Ação | Controle |
 | --- | --- |
-| Mover | Arraste a peça ou use as setas |
-| Ajustar a posição | Alt + seta para passos de 1 cm, Alt para arrastar livremente |
-| Girar a peça 90° | R |
-| Duplicar ou excluir | Ctrl + D ou Delete |
-| Desfazer ou refazer | Ctrl + Z ou Ctrl + Y |
-| Cancelar a operação | Esc |
-| Alternar encaixe de 5 cm, 25 cm ou livre | G |
-| Deslocar a câmera | Arraste o chão ou use Shift + arrasto |
-| Girar a câmera | Q ou E |
-| Aproximar ou afastar | Roda do mouse, pinça com dois dedos ou botões + e − |
-| Alternar planta e vista inclinada | Botão do cubo à direita |
-| Enquadrar a casa inteira | Botão de enquadramento à direita |
-
-### Medidas e colisões
-
-As indicações seguem largura × profundidade × altura. Para móveis com dimensões de projeto, o catálogo indica o corpo principal. Nos demais casos, usa as dimensões aproximadas do modelo. A rotação mantém a escala. O aparador EKET do Quarto 1 mede **210 × 35 × 70 cm**. São dois armários de 70 cm com portas embutidas, ladeados por quatro nichos de 35 cm com fundo. O kit em nogueira fosca e a decoração se movem juntos.
-
-Na sala, a **mesa de centro Juno** mede 100 × 60 × 30 cm. O tampo de 2,5 cm se apoia em três bases de 20 × 13 × 27,5 cm, redistribuídas para o novo tamanho. A mesa fica sobre o tapete, com cerca de 47,5 cm livres de cada lado. O encosto do sofá acompanha a antiga borda traseira do aparador. O aparador da sala e a mesa lateral continuam disponíveis em **Decorar → Catálogo**. Ao abrir um projeto antigo, o editor preserva posições personalizadas e deixa a Juno no catálogo se faltar espaço.
-
-A validação usa volumes por peça e considera paredes, vãos, giro de portas, desníveis, altura livre, itens fixos e outros móveis. Aceita tapetes sob móveis e cadeiras encaixadas na mesa. Acessórios acompanham a peça principal. Paredes, bancadas e louças permanecem fixas. Folhagens, superfícies curvas e folgas de poucos milímetros são aproximadas. Confira a circulação no passeio e as medidas no local antes de executar a marcenaria.
-
-## Explorar
-
-Clique na cena para olhar com o mouse e use Esc para liberar o cursor. No celular, arraste à esquerda para andar e à direita para olhar.
-
-| Ação | Controle |
-| --- | --- |
-| Andar ou correr | WASD ou setas, Shift para correr |
+| Caminhar, correr ou liberar o cursor | WASD ou setas, Shift para correr, Esc para liberar |
 | Sentar no sofá ou levantar | V |
-| Medir | M e clique nos dois pontos |
-| Salvar foto JPEG de 2400 × 1800 | F |
-| Alterar o acabamento da sala | P |
-| Alternar entre aparador EKET com quadro e estante no Quarto 1 | T |
+| Medir a distância entre dois pontos | M e dois cliques na cena |
+| Salvar uma foto em JPEG de 2400 × 1800 px | F |
+| Alternar os acabamentos de carvalho e sálvia da sala | P |
+| Alternar entre o aparador shoji e a biblioteca do Quarto 1 | T |
 
-## Luz e desempenho
+### Decorar
 
-Alterne entre dia, entardecer e noite. Em **Ajustes**, regule a exposição e escolha a qualidade. A luz das aberturas, as superfícies e as sombras são aproximações em tempo real. A cena evita redesenhar quadros idênticos.
+Abra **Móveis → Catálogo** e arraste uma peça ou toque nela e depois no destino. Em **Na casa**, escolha um móvel para localizá-lo. A indicação verde confirma o espaço livre. Em vermelho, o editor explica o conflito e preserva a posição anterior.
 
-- **Automática** adapta a resolução ao tempo dos quadros e aplica sombras de contato quando a câmera para.
-- **Leve** reduz a resolução das sombras e dispensa o passe de contato. É a opção para aparelhos com menos potência.
-- **Alta** aumenta o limite de pixels e a definição das sombras de contato.
+| Ação | Controle |
+| --- | --- |
+| Mover ou ajustar em passos de 1 cm | Arraste ou use as setas. Para o ajuste fino, use Alt + seta |
+| Levar a outro cômodo | X ou **Mover**, escolha o ambiente e clique no destino |
+| Girar 90°, duplicar ou excluir | R, Ctrl + D ou Delete |
+| Alternar entre encaixe de 5 cm, 25 cm e livre | G |
+| Desfazer, refazer ou cancelar | Ctrl + Z, Ctrl + Y ou Esc |
+| Deslocar, girar ou aproximar a câmera | Arraste o chão, use Q ou E e a roda do mouse ou a pinça |
+| Alternar entre planta e vista inclinada | Botão do cubo |
 
-## Salvar e compartilhar a disposição
+**Salvar uma disposição.** O navegador salva as alterações localmente, em um espaço separado do projeto original. Para levar a disposição a outro computador ou trocar entre a versão do servidor e a offline, use **Ajustes → Exportar** e depois **Importar** no destino. Guarde o JSON antes de restaurar as posições originais.
 
-O navegador guarda a disposição localmente. Use **Ajustes → Exportar** para levar o projeto a outro navegador ou computador. O JSON inclui posições, rotações, cópias, exclusões e configuração do Quarto 1. **Importar** verifica os dados e rejeita conflitos. O histórico mantém até 60 alterações por sessão. O site e o arquivo local podem ter armazenamentos diferentes.
+**Conferir medidas.** A planta usa metros. O catálogo mostra largura × profundidade × altura em centímetros. O editor considera paredes, vãos, giro de portas, desníveis e outros móveis. Bancadas e louças são fixas. Os volumes de colisão simplificam curvas, folhagens e acessórios. Confira as medidas e a circulação no imóvel antes de comprar ou fabricar. Consulte as [fichas de referência e adaptações](REFERENCIAS.md).
 
-## Gerar e testar a versão offline
+## Arquivo offline e teste
 
-Com Node.js e npm instalados, execute na raiz do repositório.
+Com Node.js e npm instalados, execute na raiz do repositório. O segundo comando gera `Casa-Japandi.html` com o motor, os modelos e a interface incorporados. Abra esse arquivo diretamente no navegador.
 
 ```sh
 npm install --no-save --no-package-lock three@0.170.0 esbuild@0.25.11 playwright-core@1.56.1
-node offline.mjs
-node test/editor.mjs
+node offline.mjs Casa-Japandi.html
 ```
 
-O teste usa Chrome instalado para validar a versão offline, o catálogo, as medidas do aparador EKET, o arrasto, a recusa de sobreposições, o histórico e a persistência. Para usar Edge, defina a variável de ambiente `BROWSER_CHANNEL` como `msedge`. O script de geração também aceita o caminho do HTML de saída como primeiro argumento.
+Para validar a versão gerada, execute o teste com o Chrome instalado. Para usar o Edge, defina a variável de ambiente `BROWSER_CHANNEL` como `msedge`.
+
+```sh
+node test/editor.mjs Casa-Japandi.html
+```
+
+O teste verifica o carregamento sem rede, o catálogo, as medidas, a movimentação dos móveis, as colisões, o histórico e a persistência da disposição.

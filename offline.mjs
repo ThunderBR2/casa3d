@@ -9,10 +9,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const read = path => readFileSync(resolve(here,path),'utf8');
 const html = read('index.html');
 const source = html.split('<script type="module">')[1]?.split('</script>')[0];
-const model = read('moveis-glb.txt').trim();
-const entry = source?.replace(/const resp = await fetch\('moveis-glb.txt'\);[\s\S]*?const bin =/,
-  ()=>'const txt='+JSON.stringify(model)+'; const bin =');
-if (!entry || entry===source) throw Error('Não foi possível incorporar os modelos.');
+const entry = source;
+if(!entry) throw Error('Módulo 3D não encontrado.');
 
 const bundle=buildSync({
   stdin:{contents:entry,resolveDir:here}, bundle:true, write:false, format:'esm', minify:true, legalComments:'inline'
