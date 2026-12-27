@@ -939,14 +939,14 @@ const texWoodPaperSala = (() => {
       const xs = x + wob[y] + 4 * Math.sin(TAU * (y / H * 2 + x / W * 3));
       const xi = ((Math.round(xs) % W) + W) % W, xf = ((Math.round(xs * 4) % (W * 4)) + W * 4) % (W * 4);
       const run = vn(x / W * GX, y / H * GY + x * 0.013);
-      let v = broad[xi] * 8 + mid[xi] * 12 * (0.5 + run) + fine[xf] * 18 * (0.35 + 0.9 * run) + (r() - 0.5) * 7;
+      let v = broad[xi] * 4 + mid[xi] * 8 * (0.5 + run) + fine[xf] * 18 * (0.35 + 0.9 * run) + (r() - 0.5) * 7;
       const i = (y * W + x) * 4;
-      d[i] = 128 + v; d[i + 1] = 85 + v * 0.83; d[i + 2] = 57 + v * 0.68; d[i + 3] = 255;
+      d[i] = 104 + v; d[i + 1] = 83 + v * 0.9; d[i + 2] = 66 + v * 0.8; d[i + 3] = 255;
     }
   }
   g.putImageData(img, 0, 0);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
-  t.repeat.set(1 / 1.06, 1 / 2.0); return t;
+  t.repeat.set(1 / 1.22, 1 / 2.4); return t;
 })();
 M.woodPaperSala = std('#ffffff', 0.62, { map: texWoodPaperSala });
 // TV wall paint: dark olive green with a soft cloudy / suede effect (tile 2,4 m, seamless)
