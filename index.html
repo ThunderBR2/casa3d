@@ -941,7 +941,7 @@ const texWoodPaperSala = (() => {
       const run = vn(x / W * GX, y / H * GY + x * 0.013);
       let v = broad[xi] * 4 + mid[xi] * 8 * (0.5 + run) + fine[xf] * 18 * (0.35 + 0.9 * run) + (r() - 0.5) * 7;
       const i = (y * W + x) * 4;
-      d[i] = 104 + v; d[i + 1] = 83 + v * 0.9; d[i + 2] = 66 + v * 0.8; d[i + 3] = 255;
+      d[i] = 142 + v; d[i + 1] = 106 + v * 0.9; d[i + 2] = 67 + v * 0.8; d[i + 3] = 255;
     }
   }
   g.putImageData(img, 0, 0);
