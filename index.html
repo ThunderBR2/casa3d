@@ -905,7 +905,7 @@ function floorRect(rect, h, mat, room, ceil = false, step = 0.25) {
 }
 // sala wall finish option: 'ripado' (slat panels + slatted wall) or 'papel' (wood-veneer wallpaper)
 let salaWall = 'verde';
-try { const v = localStorage.getItem('casa-sala-parede-v2'); if (v === 'ripado' || v === 'papel' || v === 'verde') salaWall = v; } catch (e) {}
+try { const v = localStorage.getItem('casa-sala-parede-v3'); if (v === 'ripado' || v === 'papel' || v === 'verde') salaWall = v; } catch (e) {}
 const SALA_WALL_G = {};
 function salaWallBuild(part, mode, draw) {
   const saved = buckets; buckets = new Map(); draw();
@@ -992,11 +992,11 @@ function buildSalaZone(E) {
   box(M.plate, 1.205, 1.285, 8.450, 8.458, 1.04, 1.16, rm);
   box(M.plate, 3.415, 3.495, 8.450, 8.458, 0.24, 0.36, rm);
   flush(gp); buckets = new Map();
-  // option C (inverted): olive paint on the side walls over the same stretches, wood wallpaper on the TV wall
+  // option C (default): wood wallpaper on the TV wall and on the side walls, no green
   const gv = new THREE.Group();
-  if (E > 1.12) box(M.wallGreen, 1.05, E, 8.458, 8.46, 0.08, SALA_CEIL, rm);
-  box(M.wallGreen, 0.002, 0.82, 4.96, 4.962, 0.08, SALA_CEIL, rm);
-  box(M.wallGreen, 0.82, E, 4.96, 4.962, 2.30, SALA_CEIL, rm);
+  if (E > 1.12) box(M.woodPaperSala, 1.05, E, 8.458, 8.46, 0.08, SALA_CEIL, rm);
+  box(M.woodPaperSala, 0.002, 0.82, 4.96, 4.962, 0.08, SALA_CEIL, rm);
+  box(M.woodPaperSala, 0.82, E, 4.96, 4.962, 2.30, SALA_CEIL, rm);
   box(M.plate, 1.205, 1.285, 8.450, 8.458, 1.04, 1.16, rm);
   box(M.plate, 3.415, 3.495, 8.450, 8.458, 0.24, 0.36, rm);
   flush(gv); buckets = saved;
@@ -1481,7 +1481,7 @@ function buildSalaTV() {
   });
   salaWallBuild('tv', 'verde', () => {
     box(M.woodPaperSala, 0, 0.003, 4.96, 8.46, 0.08, SALA_CEIL, rm);                     // wood wallpaper on the whole TV wall
-    box(M.wallGreen, 0.003, 1.05, 8.458, 8.46, Q_CEIL, SALA_CEIL, rm);                   // green header over the corridor opening
+    box(M.woodPaperSala, 0.003, 1.05, 8.458, 8.46, Q_CEIL, SALA_CEIL, rm);               // wood header over the corridor opening
   });
   { // warm LED strip behind the TV: soft halo on the wall all around it
     const PW = W + 0.90, PH = HT + 0.90;
@@ -2366,8 +2366,6 @@ function buildQ1Decor(QM) {
   // desk wall (Y = 10.13, bathroom side): olive paint up to 1.20 m, light wall above, thin wood rail on the line; vertical warm light bar
   box(M.woodPaperSala, 1.16, 4.88, W0, W0 + 0.0035, 0.08, Q_CEIL, rm);   // desk wall: same wood wallpaper, wall to wall
   // window wall and hallway wall: same wallpaper around the window and the door
-  for (const [y0, y1, h0, h1] of [[10.13, 10.61, 0.08, Q_CEIL], [12.15, 12.73, 0.08, Q_CEIL], [10.61, 12.15, 0.08, 1.10], [10.61, 12.15, 2.10, Q_CEIL]]) box(M.woodPaperSala, 4.8765, 4.88, y0, y1, h0, h1, rm);
-  box(M.woodPaperSala, 1.16, 1.1635, 11.05, 12.73, 0.08, Q_CEIL, rm); box(M.woodPaperSala, 1.16, 1.1635, 10.13, 11.05, DOOR, Q_CEIL, rm);
   box(M.metalBlack, 3.875, 3.915, W0 + 0.004, W0 + 0.032, 0.86, 2.14, rm);
   box(QM.bar, 3.88, 3.91, W0 + 0.032, W0 + 0.036, 0.88, 2.12, rm);
   // wood wallpaper (same as the sala) on the decoration wall (Y = 12.73), above the skirting, wall to wall
@@ -3893,8 +3891,8 @@ function buildDiningConsole(QM, Q) {
   const MS = 1.6, X = DIN.MX, WY = DIN.MWY, MH = DIN.MH;
   const pts = pebbleOutline().map(p => p.multiplyScalar(MS));
   // mirror glass with a soft painted reflection of the warm room
-  const refl = textCanvasTex(512, 220, (g, w, h) => {      // the green TV wall, its lit shelf and the dark TV, softly
-    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#4a5540'); gr.addColorStop(0.22, '#8f9674'); gr.addColorStop(0.5, '#5f6a4f'); gr.addColorStop(1, '#3a4433'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  const refl = textCanvasTex(512, 220, (g, w, h) => {      // the wood TV wall, its lit shelf and the dark TV, softly
+    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#6a4028'); gr.addColorStop(0.22, '#c08d62'); gr.addColorStop(0.5, '#94603e'); gr.addColorStop(1, '#5a3623'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
     g.fillStyle = 'rgba(255,214,150,.85)'; g.fillRect(w * 0.18, h * 0.19, w * 0.62, 3); g.fillStyle = '#6b4a30'; g.fillRect(w * 0.16, h * 0.14, w * 0.66, h * 0.05);
     g.fillStyle = 'rgba(14,14,15,.9)'; g.fillRect(w * 0.06, h * 0.66, w * 0.30, h * 0.36);
     g.fillStyle = 'rgba(70,110,50,.8)'; g.beginPath(); g.ellipse(w * 0.84, h * 0.62, w * 0.035, h * 0.22, 0.5, 0, 7); g.fill(); g.beginPath(); g.ellipse(w * 0.90, h * 0.74, w * 0.03, h * 0.18, -0.3, 0, 7); g.fill();
@@ -4375,8 +4373,8 @@ addEventListener('keydown', e => { if (e.code === 'KeyF' && !e.repeat && started
 const swBtn = document.getElementById('sw');
 function setSalaWall(m = salaWall) {
   invalidate(); salaWall = m; applySalaWall();
-  swBtn.textContent = 'Sala · ' + (m === 'ripado' ? 'Ripado' : m === 'papel' ? 'Papel de madeira' : 'Verde sálvia');
-  try { localStorage.setItem('casa-sala-parede-v2', m); } catch (e) {}
+  swBtn.textContent = 'Sala · ' + (m === 'ripado' ? 'Ripado' : m === 'papel' ? 'Verde na TV' : 'Toda de madeira');
+  try { localStorage.setItem('casa-sala-parede-v3', m); } catch (e) {}
 }
 swBtn.addEventListener('click', () => { setSalaWall(salaWall === 'ripado' ? 'papel' : salaWall === 'papel' ? 'verde' : 'ripado'); cvs.focus(); });
 addEventListener('keydown', e => { if (e.code === 'KeyP' && !e.repeat && !(e.target.closest && e.target.closest('input'))) setSalaWall(salaWall === 'ripado' ? 'papel' : salaWall === 'papel' ? 'verde' : 'ripado'); });
