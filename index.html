@@ -198,7 +198,7 @@ const REGIONS = [
   { r: R.out, kind: 'out', fy: -0.05, rect: [5.02, 8.59, 7.04, 18.26], name: 'Quintal' },
   { r: R.garage, kind: 'garage', fy: -0.10, rect: [0, 0, 7.04, 4.84], name: 'Garagem' },
   { r: R.social, kind: 'in', fy: 0, rect: [0, 4.96, 6.59, 8.46], name: 'Sala' },
-  { r: R.hall, kind: 'in', fy: 0, rect: [0, 8.46, 1.03, 15.57], name: 'Corredor' },
+  { r: R.hall, kind: 'in', fy: 0, rect: [0, 8.46, 0.97, 15.57], name: 'Corredor' },
   { r: R.wcs, kind: 'bath', fy: 0, rect: [1.16, 8.59, 4.88, 10.01], name: 'Banheiro social' },
   { r: R.q1, kind: 'in', fy: 0, rect: [1.16, 10.13, 4.88, 12.73], name: 'Quarto 1' },
   { r: R.q2, kind: 'in', fy: 0, rect: [1.16, 12.84, 4.88, 15.44], name: 'Quarto 2' },
@@ -207,9 +207,9 @@ const REGIONS = [
   { r: R.wcsu, kind: 'bath', fy: 0, rect: [4.51, 18.39, 7.04, 20.02], name: 'Banheiro da suíte' },
   // door thresholds
   { r: R.social, kind: 'in', fy: 0, rect: [0.82, 4.84, 4.38, 4.96], name: 'Sala', thr: true },
-  { r: R.wcs, kind: 'bath', fy: 0, rect: [1.03, 9.26, 1.16, 9.98], name: 'Banheiro social', thr: true },
-  { r: R.q1, kind: 'in', fy: 0, rect: [1.03, 10.13, 1.16, 11.05], name: 'Quarto 1', thr: true },
-  { r: R.q2, kind: 'in', fy: 0, rect: [1.03, 12.84, 1.16, 13.76], name: 'Quarto 2', thr: true },
+  { r: R.wcs, kind: 'bath', fy: 0, rect: [0.97, 9.26, 1.16, 9.98], name: 'Banheiro social', thr: true },
+  { r: R.q1, kind: 'in', fy: 0, rect: [0.97, 10.13, 1.16, 11.05], name: 'Quarto 1', thr: true },
+  { r: R.q2, kind: 'in', fy: 0, rect: [0.97, 12.84, 1.16, 13.76], name: 'Quarto 2', thr: true },
   { r: R.social, kind: 'in', fy: 0, rect: [5.05, 8.46, 5.90, 8.59], name: 'Cozinha', thr: true },
   { r: R.wcsu, kind: 'bath', fy: 0, rect: [4.38, 19.20, 4.51, 19.90], name: 'Banheiro da suíte', thr: true },
 ];
@@ -221,12 +221,12 @@ const WALLS = [
   { rect: [-0.12, 20.02, 7.16, 20.14] },                                // outer back
   { rect: [0, -0.12, 7.04, 0], bot: 2.70 },                             // beam over the gate
   { rect: [0, 4.84, 7.04, 4.96], ops: [[0.82, 4.38, -0.2, 2.30, 'SL']] },   // measured 3,56 × 2,30 m   // sala | garagem: 3-leaf sliding glass door
-  { rect: [1.03, 8.46, 7.04, 8.59], ops: [[5.05, 5.90, -0.2, DOOR, 'P2']] },   // sala/cozinha | banheiro social + porta preta para o quintal, colada na torre da geladeira
-  { rect: [1.03, 10.01, 5.02, 10.13] },                                 // banheiro | quarto 1
-  { rect: [1.03, 12.73, 5.02, 12.84] },                                 // quarto 1 | quarto 2 (escritórios measured 2,60 m wide)
+  { rect: [0.97, 8.46, 7.04, 8.59], ops: [[5.05, 5.90, -0.2, DOOR, 'P2']] },   // sala/cozinha | banheiro social + porta preta para o quintal, colada na torre da geladeira
+  { rect: [0.97, 10.01, 5.02, 10.13] },                                 // banheiro | quarto 1
+  { rect: [0.97, 12.73, 5.02, 12.84] },                                 // quarto 1 | quarto 2 (escritórios measured 2,60 m wide)
   { rect: [0.93, 15.44, 5.02, 15.57] },                                 // quarto 2 | suíte
   { rect: [6.59, 4.96, 7.04, 8.46] },                                   // sala/cozinha end wall: measured 5,90 m from the fridge to the TV wall
-  { rect: [1.03, 8.59, 1.16, 15.44], ops: [[9.26, 9.98, -0.2, DOOR, 'P4'], [10.13, 11.05, -0.2, DOOR, 'P3'], [12.84, 13.76, -0.2, DOOR, 'P3']] },
+  { rect: [0.97, 8.59, 1.16, 15.44], ops: [[9.26, 9.98, -0.2, DOOR, 'P4'], [10.13, 11.05, -0.2, DOOR, 'P3'], [12.84, 13.76, -0.2, DOOR, 'P3']] },
   { rect: [4.88, 8.59, 5.02, 18.26], ops: [[9.05, 9.55, 1.75, 2.25, 'J4'], [10.61, 12.15, 1.10, 2.10, 'J3'], [13.365, 14.885, 1.10, 2.10, 'J3'], [16.20, 18.20, 0.90, 2.10, 'J5']] },
   { rect: [4.38, 18.26, 7.04, 18.39], ops: [[6.17, 6.97, 1.80, 2.60, 'J4']] },
   { rect: [4.38, 18.39, 4.51, 20.02], ops: [[19.20, 19.90, -0.2, DOOR, 'P4']] },
@@ -253,7 +253,7 @@ const LIGHTS = {
     { t: 3, p: [6.33, 5.88, 1.47], c: [1, 0.7, 0.42], i: 1.6, range: 1.6 },
     { t: 3, p: [6.33, 6.81, 1.47], c: [1, 0.7, 0.42], i: 1.6, range: 1.6 },
     { t: 3, p: [5.85, 5.18, 1.47], c: [1, 0.7, 0.42], i: 1.4, range: 1.6 },
-    { t: 3, p: [1.885, 8.24, 1.82], c: [1, 0.62, 0.32], i: 0.8, range: 1.9 },   // LED under the mirror-wall shelf + behind the mirror
+    { t: 3, p: [2.00, 8.24, 1.82], c: [1, 0.62, 0.32], i: 0.8, range: 1.9 },   // LED under the mirror-wall shelf + behind the mirror
     { t: 3, p: [0.55, 6.71, 1.23], c: [0.78, 0.86, 1], i: 0.6, range: 2.5 },   // glow of the 75" TV screen
     { t: 3, p: [0.12, 6.10, 2.02], c: [1, 0.62, 0.3], i: 0.7, range: 1.4 }, { t: 3, p: [0.12, 7.32, 2.02], c: [1, 0.62, 0.3], i: 0.7, range: 1.4 },   // shelf LED strip
 
@@ -963,6 +963,8 @@ const texWallGreen = canvasTex(512, (g, n) => {
   }
 });
 M.wallGreen = std('#66786f', 0.92);   // flat olive paint, a bit lighter, no cloudy effect
+// measured on site: corridor opening 97 cm, wood wall beside it 206 cm
+const HALL_W = 0.97, WOOD_END = 3.03;
 const SALA_WOOD_X = 3.55, SALA_FINISH_X = 3.16, SALA_CEIL_WOOD_X = 5.05;   // wood ceiling ends in line with the fridge tower / quintal door
 // living-room zone: wood floor from the TV wall up to the sofa's far edge, and a slatted wall on the bathroom side
 // ending on the same line. Rebuilt whenever the sofa moves.
@@ -976,17 +978,17 @@ function buildSalaZone(E) {
   // option A: slatted wall; option B: wood-veneer wallpaper over the same stretch (1,05 m → sofa line)
   const gr = new THREE.Group(), gp = new THREE.Group();
   buckets = new Map();
-  if (E > 1.12) {
-    box(M.slatBack, 1.05, E, 8.447, 8.46, 0, SALA_CEIL, rm);
-    const n = Math.max(1, Math.floor((E - 1.05 - 0.005) / 0.045));
-    const pitch = (E - 1.05 - 0.005) / n;                 // spread the slats so the last one lands on the line
-    for (let i = 0; i < n; i++) { const x = 1.055 + i * pitch; box(M.slat, x, x + 0.03, 8.425, 8.447, 0, SALA_CEIL, rm); }
-    box(M.slat, E - 0.03, E, 8.425, 8.447, 0, SALA_CEIL, rm);
+  {
+    box(M.slatBack, HALL_W, WOOD_END, 8.447, 8.46, 0, SALA_CEIL, rm);
+    const n = Math.max(1, Math.floor((WOOD_END - HALL_W - 0.005) / 0.045));
+    const pitch = (WOOD_END - HALL_W - 0.005) / n;                 // spread the slats so the last one lands on the line
+    for (let i = 0; i < n; i++) { const x = HALL_W + 0.005 + i * pitch; box(M.slat, x, x + 0.03, 8.425, 8.447, 0, SALA_CEIL, rm); }
+    box(M.slat, WOOD_END - 0.03, WOOD_END, 8.425, 8.447, 0, SALA_CEIL, rm);
   }
   box(M.plate, 1.205, 1.285, 8.417, 8.425, 1.04, 1.16, rm);
-  box(M.plate, 3.415, 3.495, E > 3.5 ? 8.417 : 8.452, E > 3.5 ? 8.425 : 8.46, 0.24, 0.36, rm);
+  box(M.plate, 3.415, 3.495, 8.452, 8.46, 0.24, 0.36, rm);
   flush(gr); buckets = new Map();
-  if (E > 1.12) box(M.woodPaperSala, 1.05, E, 8.458, 8.46, 0.08, SALA_CEIL, rm);            // mirror wall
+  box(M.woodPaperSala, HALL_W, WOOD_END, 8.458, 8.46, 0.08, SALA_CEIL, rm);            // mirror wall
   box(M.woodPaperSala, 0.002, 0.82, 4.96, 4.962, 0.08, SALA_CEIL, rm);                    // door wall: beside the glass door
   box(M.woodPaperSala, 0.82, E, 4.96, 4.962, 2.30, SALA_CEIL, rm);                        // and over it
   box(M.plate, 1.205, 1.285, 8.450, 8.458, 1.04, 1.16, rm);
@@ -994,7 +996,7 @@ function buildSalaZone(E) {
   flush(gp); buckets = new Map();
   // option C (default): wood wallpaper on the TV wall and on the side walls, no green
   const gv = new THREE.Group();
-  if (E > 1.12) box(M.woodPaperSala, 1.05, E, 8.458, 8.46, 0.08, SALA_CEIL, rm);
+  box(M.woodPaperSala, HALL_W, WOOD_END, 8.458, 8.46, 0.08, SALA_CEIL, rm);
   box(M.woodPaperSala, 0.002, 0.82, 4.96, 4.962, 0.08, SALA_CEIL, rm);
   box(M.woodPaperSala, 0.82, E, 4.96, 4.962, 2.30, SALA_CEIL, rm);
   box(M.plate, 1.205, 1.285, 8.450, 8.458, 1.04, 1.16, rm);
@@ -1027,7 +1029,7 @@ function buildFloorsCeilings() {
     floorRect(g.rect, CEIL_OF(g.r), M.ceil, g.r, true);
   }
   // ceiling step where the 3,00 m sala meets the 2,20 m corridor
-  box(M.wall, 0, 1.03, 8.46, 8.475, Q_CEIL, SALA_CEIL, R.social);
+  box(M.wall, 0, 0.97, 8.46, 8.475, Q_CEIL, SALA_CEIL, R.social);
   // risers at level changes (garage -> sala, quintal -> cozinha)
   quad(M.porcGar, V3(0.82, -0.10, 4.84), V3(4.38, -0.10, 4.84), V3(4.38, 0, 4.84), V3(0.82, 0, 4.84), new THREE.Vector3(0, 0, 1), R.garage);
   quad(M.ext, V3(5.90, -0.05, 8.59), V3(5.05, -0.05, 8.59), V3(5.05, 0, 8.59), V3(5.90, 0, 8.59), new THREE.Vector3(0, 0, -1), R.out);
@@ -1175,16 +1177,16 @@ function buildDoors() {
   const wood = M.doorWood;
   const WAT = (x0, y0) => WALLS.find(w => w.rect[0] === x0 && w.rect[1] === y0);
   // P4 banheiro social (opens into the bathroom)
-  doorFrame(WAT(1.03, 8.59), WAT(1.03, 8.59).ops[0], wood, R.wcs); leaf([1.16, 9.89, 1.78, 9.93], wood, R.wcs);
+  doorFrame(WAT(0.97, 8.59), WAT(0.97, 8.59).ops[0], wood, R.wcs); leaf([1.16, 9.89, 1.78, 9.93], wood, R.wcs);
   // P3 quarto 1 / quarto 2
-  doorFrame(WAT(1.03, 8.59), WAT(1.03, 8.59).ops[1], wood, R.q1); leaf([1.16, 10.18, 1.98, 10.22], wood, R.q1);
-  doorFrame(WAT(1.03, 8.59), WAT(1.03, 8.59).ops[2], wood, R.q2); leaf([1.16, 12.89, 1.98, 12.93], wood, R.q2);
+  doorFrame(WAT(0.97, 8.59), WAT(0.97, 8.59).ops[1], wood, R.q1); leaf([1.16, 10.18, 1.98, 10.22], wood, R.q1);
+  doorFrame(WAT(0.97, 8.59), WAT(0.97, 8.59).ops[2], wood, R.q2); leaf([1.16, 12.89, 1.98, 12.93], wood, R.q2);
   // P3 suíte
   doorFrame(WAT(0, 15.44), WAT(0, 15.44).ops[0], wood, R.suite); leaf([0.05, 15.57, 0.09, 16.40], wood, R.suite);
   // P4 banheiro da suíte
   doorFrame(WAT(4.38, 18.39), WAT(4.38, 18.39).ops[0], wood, R.wcsu); leaf([4.51, 19.85, 5.14, 19.89], wood, R.wcsu);
   // P2 cozinha -> quintal (aluminium and glass), opened to the quintal
-  doorFrame(WAT(1.03, 8.46), WAT(1.03, 8.46).ops[0], M.metalBlack, R.social); leaf([5.10, 8.59, 5.14, 9.34], M.metalBlack, R.out, true);
+  doorFrame(WAT(0.97, 8.46), WAT(0.97, 8.46).ops[0], M.metalBlack, R.social); leaf([5.10, 8.59, 5.14, 9.34], M.metalBlack, R.out, true);
   box(M.chrome, 5.08, 5.16, 9.22, 9.26, 1.02, 1.05, R.out);
   // handles
   for (const [x, y, rm] of [[1.70, 9.95, R.wcs], [1.90, 10.20, R.q1], [1.90, 12.91, R.q2], [0.11, 16.33, R.suite], [5.08, 19.87, R.wcsu]])
@@ -1477,11 +1479,11 @@ function buildSalaTV() {
   salaWallBuild('tv', 'papel', () => {
     // TV wall stays painted; the paper goes on the ceiling, the door wall and the mirror wall (see buildSalaZone)
     box(M.wallGreen, 0, 0.003, 4.96, 8.46, 0.08, SALA_CEIL, rm);                         // olive green TV wall
-    box(M.woodPaperSala, 0.003, 1.05, 8.458, 8.46, Q_CEIL, SALA_CEIL, rm);               // header over the corridor opening
+    box(M.woodPaperSala, 0.003, HALL_W, 8.458, 8.46, Q_CEIL, SALA_CEIL, rm);               // header over the corridor opening
   });
   salaWallBuild('tv', 'verde', () => {
     box(M.woodPaperSala, 0, 0.003, 4.96, 8.46, 0.08, SALA_CEIL, rm);                     // wood wallpaper on the whole TV wall
-    box(M.woodPaperSala, 0.003, 1.05, 8.458, 8.46, Q_CEIL, SALA_CEIL, rm);               // wood header over the corridor opening
+    box(M.woodPaperSala, 0.003, HALL_W, 8.458, 8.46, Q_CEIL, SALA_CEIL, rm);               // wood header over the corridor opening
   });
   { // warm LED strip behind the TV: soft halo on the wall all around it
     const PW = W + 0.90, PH = HT + 0.90;
@@ -3554,7 +3556,7 @@ function buildSuiteItems(QM, QM2, Q) {
 }
 
 // ================================================================ Jantar: espelho orgânico (90 × 37 cm) com LED quente por trás + aparador de pés palito
-const DIN = { X: 3.94, WY: 8.46, MX: 1.885, MWY: 8.425, MH: 1.43 };   // mirror as low as the light switch beside it allows
+const DIN = { X: 3.94, WY: 8.46, MX: 2.00, MWY: 8.425, MH: 1.43 };   // mirror as low as the light switch beside it allows
 function pebbleOutline(n = 140) {
   const ctl = [[-0.45, 0.02], [-0.415, 0.125], [-0.31, 0.182], [-0.15, 0.150], [0.03, 0.168], [0.24, 0.185], [0.39, 0.150], [0.45, 0.04],
     [0.41, -0.115], [0.27, -0.180], [0.07, -0.172], [-0.09, -0.128], [-0.27, -0.160], [-0.415, -0.098]];
